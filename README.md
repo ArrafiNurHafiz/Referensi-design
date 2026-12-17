@@ -21,6 +21,14 @@ REFERENCE_SOURCE="/path/ke/referensi" npm run dev
 
 Setelah menambah atau menghapus file HTML, jalankan `npm run catalog` kembali dan mulai ulang server. `npm run build` membangun antarmuka; `npm run preview` menyajikan build bersama middleware file lokal. Build statis saja tidak menyertakan file HTML dan aset koleksi, sehingga perlu server Vite dan folder sumber tersedia. Jangan mengekspos server lokal ke internet.
 
+## Hosting di Cloudflare Workers Free
+
+Dari komputer yang menyimpan koleksi, jalankan `npm ci`, `npm run build:cloudflare`, `npx wrangler@4.175.0 login`, lalu `npx wrangler@4.175.0 deploy`. Untuk pemeriksaan lokal gunakan `npx wrangler@4.175.0 dev --local` setelah build. Jangan menjalankan `npm run build` biasa di antara build Cloudflare dan deploy karena Vite mengosongkan `dist/`.
+
+Gunakan akun Workers Free dan subdomain `workers.dev`. Tidak memerlukan langganan R2. Permintaan dinamis, termasuk preview, unduhan, dan aset WebGL yang dirutekan Worker, berbagi batas gratis 100.000/hari per akun; setelah batas habis layanan dinamis dapat ditolak sampai kuota direset. Galeri dan thumbnail disajikan sebagai aset statis.
+
+Hanya publikasikan koleksi yang diizinkan untuk didistribusikan. Periksa sumber setiap kali arsip berubah. Build publik menghapus kredensial AWS yang diketahui dari salinan HTML dan mengabaikan URL aset bertanda tangan atau berkunci API. File lokal tidak diubah. Jangan memublikasikan `dist/` secara terpisah dari Worker yang menerapkan sandbox dan aturan unduhan.
+
 ## Batas preview
 
 Kartu menampilkan tangkapan layar atau gambar resmi situs. Arahkan kursor ke kartu untuk berinteraksi tanpa klik. Pada layar sentuh, preview dimuat saat kartu terlihat. Gunakan ikon perbesar atau judul untuk membuka tampilan besar dan mengunduh HTML. Bila animasi situs tidak didukung perangkat, gunakan **Gambar** atau **Situs asli**.

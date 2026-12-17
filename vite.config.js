@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pipeline, Readable } from 'node:stream';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { activeTheoryPath, sandbox } from './scripts/preview-policy.mjs';
 import catalog from './src/data/references.json' with { type: 'json' };
 
 const source = path.resolve(process.env.REFERENCE_SOURCE || '/home/arrafi/referensi design');
@@ -18,7 +19,14 @@ const sites = new Map(
   catalog.filter((item) => item.file && item.previewUrl).map((item) => [`${item.id}.localhost`, item]),
 );
 const bootstrap = `<script>${fs.readFileSync(new URL('./scripts/preview-frame.js', import.meta.url), 'utf8')}</script>`;
-const sandbox = "sandbox allow-scripts; form-action 'none'; object-src 'none'";
+export { source, assets, bootstrap };
+
+export function publicHtml(html) {
+  const cleaned = html.replace(/((?:accessKeyId|secretAccessKey)["']?\s*:\s*["'])[^"']+(["'])/gi, '$1$2');
+  if (/\bAKIA[A-Z0-9]{16}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36}\b|sk[-_]live[-_][A-Za-z0-9]{22,}/.test(cleaned))
+    throw new Error('Publikasi ditolak: terdeteksi kredensial dalam arsip');
+  return cleaned;
+}
 
 function localFile(dir, name) {
   if (!name || name !== path.basename(name) || name.includes('\0')) return;
@@ -62,20 +70,11 @@ function serveSite(req, res, site, request) {
   // The Active Theory archive omits its shaders, fonts, geometry and runtime modules.
   // These files require CORS in an opaque frame; redirecting to the CDN alone fails.
   if (url.origin === 'https://activetheory.net') {
-    const pathname = texturePaths.get(url.pathname) ?? url.pathname;
-    if (
-      /^\/assets\/(?:[\w-]+\/)*[\w.-]+\.(?:vs|js|wasm|json|bin|woff2|png|jpg|ktx2|mp4)$/.test(pathname)
-    )
-      return serveActiveTheoryAsset(req, res, pathname);
+    const pathname = activeTheoryPath(url.pathname);
+    if (pathname) return serveActiveTheoryAsset(req, res, pathname);
   }
   res.writeHead(302, { Location: url.href }).end();
 }
-
-// Two shaders still refer to old extensions. Use the files in the site's texture manifest.
-const texturePaths = new Map([
-  ['/assets/images/lab.gif', '/assets/images/lab.jpg'],
-  ['/assets/images/pbr/damaged_road_normal.jpg', '/assets/images/pbr/damaged_road_normal.png'],
-]);
 
 async function serveActiveTheoryAsset(req, res, pathname) {
   const controller = new AbortController();
@@ -136,15 +135,24 @@ function rewriteExternalAssets(html, original) {
   });
 }
 
+export function webglPreview(html, original, hosted = false) {
+  const page = rewriteExternalAssets(html, original);
+  const head = /<head\b[^>]*>/i;
+  const init = (hosted ? '<base href="/">' : '') + bootstrap;
+  return head.test(page) ? page.replace(head, (tag) => tag + init) : init + page;
+}
+
+export function bootstrapOffset(chunk) {
+  // Capture the original base before framework hydration removes it.
+  const header = chunk.toString('latin1', 0, 512);
+  return header.match(/^\s*<!doctype html>(?:<meta charset=utf-8><base href="https:[^"]+">)?/i)?.[0].length || 0;
+}
+
 async function* withSandboxStorage(stream) {
   let first = true;
   for await (const chunk of stream) {
     if (first) {
-      // Capture the original base before framework hydration removes it.
-      const header = chunk.toString('latin1', 0, 512);
-      const offset =
-        header.match(/^\s*<!doctype html>(?:<meta charset=utf-8><base href="https:[^"]+">)?/i)?.[0]
-          .length || 0;
+      const offset = bootstrapOffset(chunk);
       yield chunk.subarray(0, offset);
       yield bootstrap;
       yield chunk.subarray(offset);
@@ -173,9 +181,7 @@ function serveDocument(req, res, item, download = false) {
   if (folder === 'webgl') {
     fs.readFile(entry.file, 'utf8', (error, html) => {
       if (error) return res.writeHead(500).end('Gagal membaca referensi');
-      const page = rewriteExternalAssets(html, item.previewUrl);
-      const head = /<head\b[^>]*>/i;
-      res.end(head.test(page) ? page.replace(head, (tag) => tag + bootstrap) : bootstrap + page);
+      res.end(webglPreview(html, item.previewUrl));
     });
     return;
   }

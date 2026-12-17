@@ -66,13 +66,14 @@
     });
   }
   // Packed HTML translates original site URLs into blob URLs at fetch time.
+  const webgl = location.hostname.endsWith('.localhost') || new URLSearchParams(location.search).has('__webgl');
   const originalBase = document.baseURI;
   const NativeRequest = window.Request;
   window.Request = class extends NativeRequest {
     constructor(input, options) {
       if (typeof input === 'string' || input instanceof URL) {
         const url = new URL(input, document.baseURI);
-        if (url.origin === location.origin && originalBase.startsWith('https:')) {
+        if (!webgl && url.origin === location.origin && originalBase.startsWith('https:')) {
           input = new URL(url.pathname + url.search, originalBase);
         }
       }
@@ -81,7 +82,7 @@
   };
 
   // Workers need a same-origin entry point, even when their modules allow CORS.
-  if (location.hostname.endsWith('.localhost')) {
+  if (webgl) {
     // Only local archive reads can use CORS in place of the opaque frame's same-origin mode.
     const fetchAsset = window.fetch.bind(window);
     window.fetch = (input, options) => {
@@ -97,7 +98,7 @@
     const NativeWorker = window.Worker;
     window.Worker = class extends NativeWorker {
       constructor(input, options) {
-        const url = new URL(input, location.href);
+        const url = new URL(input, document.baseURI);
         if (url.origin !== location.origin) {
           super(input, options);
           return;

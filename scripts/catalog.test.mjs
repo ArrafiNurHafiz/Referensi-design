@@ -2,9 +2,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer, get } from 'node:http';
 import { once } from 'node:events';
-import config from '../vite.config.js';
+import config, { publicHtml } from '../vite.config.js';
 import { test } from 'node:test';
 import catalog from '../src/data/references.json' with { type: 'json' };
+
+test('public HTML strips embedded credentials and refuses unrecognized AWS credentials', () => {
+  const key = 'AKIA' + 'A'.repeat(16);
+  const html = `<script>const a={accessKeyId:"${key}",secretAccessKey:"${'a'.repeat(40)}"}</script>`;
+  assert.equal(publicHtml(html), '<script>const a={accessKeyId:"",secretAccessKey:""}</script>');
+  assert.throws(() => publicHtml(`<p>${key}</p>`), /kredensial/);
+  const embedded = `<img src="data:image/png;base64,AAAA${key}AAAA">`;
+  assert.equal(publicHtml(embedded), embedded);
+});
 
 test('a design appears once across sources, including case and punctuation variants', () => {
   const seen = new Set();

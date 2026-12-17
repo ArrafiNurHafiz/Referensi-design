@@ -1330,5 +1330,135 @@
     "available": true,
     "size": 2346384,
     "thumbnail": "/thumbnails/zip/rust.jpg"
+  },
+  {
+    "id": "vol2-dennis-snellenberg",
+    "name": "Dennis Snellenberg",
+    "category": "Vol. 2",
+    "file": "vol2/dennis-snellenberg.html",
+    "sourceUrl": "https://dennissnellenberg.com/",
+    "available": true,
+    "size": 3176006,
+    "thumbnail": "/thumbnails/vol2/dennis-snellenberg.jpg"
+  },
+  {
+    "id": "vol2-mikiya-kobayashi",
+    "name": "Mikiya Kobayashi",
+    "category": "Vol. 2",
+    "file": "vol2/mikiya-kobayashi.html",
+    "sourceUrl": "https://www.mikiyakobayashi.com/",
+    "available": true,
+    "size": 14192031,
+    "thumbnail": "/thumbnails/vol2/mikiya-kobayashi.jpg"
+  },
+  {
+    "id": "vol2-cuberto",
+    "name": "Cuberto",
+    "category": "Vol. 2",
+    "file": "vol2/cuberto.html",
+    "sourceUrl": "https://cuberto.com/",
+    "available": true,
+    "size": 29696470,
+    "thumbnail": "/thumbnails/vol2/cuberto.jpg"
+  },
+  {
+    "id": "vol2-snohetta",
+    "name": "Snøhetta",
+    "category": "Vol. 2",
+    "file": "vol2/snohetta.html",
+    "sourceUrl": "https://www.snohetta.com/",
+    "available": true,
+    "size": 26519211,
+    "thumbnail": "/thumbnails/vol2/snohetta.jpg"
+  },
+  {
+    "id": "vol2-vitsoe",
+    "name": "Vitsœ",
+    "category": "Vol. 2",
+    "file": "vol2/vitsoe.html",
+    "sourceUrl": "https://www.vitsoe.com/us",
+    "available": true,
+    "size": 64431422,
+    "thumbnail": "/thumbnails/vol2/vitsoe.jpg"
+  },
+  {
+    "id": "vol2-cursor",
+    "name": "Cursor",
+    "category": "Vol. 2",
+    "file": "vol2/cursor.html",
+    "sourceUrl": "https://cursor.com/",
+    "available": true,
+    "size": 30352425,
+    "thumbnail": "/thumbnails/vol2/cursor.jpg"
+  },
+  {
+    "id": "vol2-spline",
+    "name": "Spline",
+    "category": "Vol. 2",
+    "file": "vol2/spline.html",
+    "sourceUrl": "https://spline.design/",
+    "available": true,
+    "size": 17783080,
+    "thumbnail": "/thumbnails/vol2/spline.jpg"
+  },
+  {
+    "id": "vol2-raycast",
+    "name": "Raycast",
+    "category": "Vol. 2",
+    "file": "vol2/raycast.html",
+    "sourceUrl": "https://www.raycast.com/",
+    "available": true,
+    "size": 18509270,
+    "thumbnail": "/thumbnails/vol2/raycast.jpg"
+  },
+  {
+    "id": "vol2-threejs-journey",
+    "name": "Three.js Journey",
+    "category": "Vol. 2",
+    "file": "vol2/threejs-journey.html",
+    "sourceUrl": "https://www.threejs-journey.com/",
+    "available": true,
+    "size": 9531465,
+    "thumbnail": "/thumbnails/vol2/threejs-journey.jpg"
+  },
+  {
+    "id": "vol2-chamberlain-coffee",
+    "name": "Chamberlain Coffee",
+    "category": "Vol. 2",
+    "file": "vol2/chamberlain-coffee.html",
+    "sourceUrl": "https://chamberlaincoffee.com/",
+    "available": true,
+    "size": 37147626,
+    "thumbnail": "/thumbnails/vol2/chamberlain-coffee.jpg"
+  },
+  {
+    "id": "vol2-polestar",
+    "name": "Polestar",
+    "category": "Vol. 2",
+    "file": "vol2/polestar.html",
+    "sourceUrl": "https://www.polestar.com/us/",
+    "available": true,
+    "size": 41153031,
+    "thumbnail": "/thumbnails/vol2/polestar.jpg"
+  },
+  {
+    "id": "vol2-koenigsegg",
+    "name": "Koenigsegg",
+    "category": "Vol. 2",
+    "file": "vol2/koenigsegg.html",
+    "sourceUrl": "https://www.koenigsegg.com/",
+    "available": true,
+    "size": 13260817,
+    "thumbnail": "/thumbnails/vol2/koenigsegg.jpg"
+  },
+  {
+    "id": "vol2-the-pudding",
+    "name": "The Pudding",
+    "category": "Vol. 2",
+    "file": "vol2/the-pudding.html",
+    "sourceUrl": "https://pudding.cool/",
+    "available": true,
+    "size": 12364995,
+    "thumbnail": "/thumbnails/vol2/the-pudding.jpg"
   }
 ]

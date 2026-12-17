@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { archives, source, unzip } from './archives.mjs';
 import { createHash } from 'node:crypto';
-import { assets, bootstrap, bootstrapOffset, publicHtml, source, webglPreview } from '../vite.config.js';
+import { assets, bootstrap, bootstrapOffset, publicHtml, webglPreview } from '../vite.config.js';
 import catalog from '../src/data/references.json' with { type: 'json' };
 
 const archive = 'dist/__archive';
@@ -54,8 +54,9 @@ for (const item of catalog) {
   if (!item.file) continue;
   const [folder, name] = item.file.split('/');
   if (!/^[\w-]+\.html$/i.test(name)) throw new Error(`Nama HTML tidak valid: ${name}`);
-  const raw = folder === 'zip'
-    ? execFileSync('unzip', ['-p', path.join(source, '50-Desain-Web.zip'), `HTML/${name}`], { maxBuffer: item.size + 1 })
+  const archive = archives.get(folder);
+  const raw = archive
+    ? unzip(archive, archive.prefix + name)
     : fs.readFileSync(path.join(source, folder === 'webgl' ? 'WebGL' : '', name));
   if (raw.length !== item.size) throw new Error(`Katalog kedaluwarsa: ${name}`);
   const text = raw.toString('latin1');

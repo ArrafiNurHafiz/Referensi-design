@@ -17,7 +17,12 @@ test('public HTML strips embedded credentials and refuses unrecognized AWS crede
 
 test('a design appears once across sources, including case and punctuation variants', () => {
   const seen = new Set();
+  const sources = new Set();
   for (const item of catalog) {
+    if (item.sourceUrl) {
+      assert(!sources.has(item.sourceUrl), `Duplicate source: ${item.sourceUrl}`);
+      sources.add(item.sourceUrl);
+    }
     const aliases = new Set(
       [item.name, item.file?.split('/')[1].replace(/\.html$/, '')]
         .filter(Boolean)

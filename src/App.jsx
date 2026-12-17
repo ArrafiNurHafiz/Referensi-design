@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import references from './data/references.json';
 
-const filters = ['Semua', 'Curated', '50 Desain', 'WebGL'];
+const filters = ['Semua', ...new Set(references.map((item) => item.category))];
 const urlFor = (route, file) => `/${route}/${file.split('/').map(encodeURIComponent).join('/')}`;
 const formatSize = (bytes) =>
   bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
@@ -190,7 +190,9 @@ export default function App() {
     return references.filter(
       (item) =>
         (filter === 'Semua' || item.category === filter) &&
-        (!term || `${item.name} ${item.category}`.toLocaleLowerCase('id').includes(term)),
+        (!term ||
+          `${item.name} ${item.category}`.toLocaleLowerCase('id').includes(term) ||
+          item.file?.slice(item.file.indexOf('/') + 1, -5).includes(term)),
     );
   }, [query, filter]);
 

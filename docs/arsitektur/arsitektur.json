@@ -1,13 +1,13 @@
 {
   "project": "referensi-design",
-  "version": "0.2.0",
-  "updated": "2026-12-16",
-  "prd_ref": "PRD.md@v0.2",
+  "version": "0.3.0",
+  "updated": "2026-12-17",
+  "prd_ref": "PRD.md@v0.3",
   "tech_stack": {
     "frontend": ["React", "Vite", "GSAP", "CSS"],
     "backend": [],
     "database": [],
-    "infra": ["Vite middleware", "Info-ZIP unzip", "GitHub Actions"]
+    "infra": ["Vite middleware", "Info-ZIP unzip", "Cloudflare Workers Free + Static Assets", "GitHub Actions"]
   },
   "layers": [
     { "id": "ui", "name": "Katalog UI", "folders": ["src"], "depends_on": ["preview"] },
@@ -26,7 +26,7 @@
     {
       "id": "preview-adapter",
       "folder": "vite.config.js",
-      "responsibility": "Safely serve local source files for iframe preview and download",
+      "responsibility": "Serve sandboxed previews and downloads from local sources and the published Cloudflare archive",
       "fr_refs": ["FR-003", "FR-004"],
       "depends_on": [],
       "exposes": ["/__reference__/*", "/__reference-download__/*"],
@@ -42,7 +42,9 @@
     "dev": "npm run dev",
     "test": "npm test",
     "lint": "",
-    "build": "npm run build"
+    "build": "npm run build",
+    "catalog": "npm run catalog",
+    "build_cloudflare": "npm run build:cloudflare"
   },
   "external_integrations": [],
   "decisions": [

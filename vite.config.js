@@ -6,10 +6,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { activeTheoryPath, sandbox } from './scripts/preview-policy.mjs';
 import catalog from './src/data/references.json' with { type: 'json' };
+import { archives, source } from './scripts/archives.mjs';
 
-const source = path.resolve(process.env.REFERENCE_SOURCE || '/home/arrafi/referensi design');
 const webgl = path.join(source, 'WebGL');
-const zip = path.join(source, '50-Desain-Web.zip');
 const assetIndex = path.join(webgl, 'aset.json');
 const assets = new Map(
   fs.existsSync(assetIndex) ? Object.entries(JSON.parse(fs.readFileSync(assetIndex, 'utf8'))) : [],
@@ -19,7 +18,7 @@ const sites = new Map(
   catalog.filter((item) => item.file && item.previewUrl).map((item) => [`${item.id}.localhost`, item]),
 );
 const bootstrap = `<script>${fs.readFileSync(new URL('./scripts/preview-frame.js', import.meta.url), 'utf8')}</script>`;
-export { source, assets, bootstrap };
+export { assets, bootstrap };
 
 export function publicHtml(html) {
   const cleaned = html.replace(/((?:accessKeyId|secretAccessKey)["']?\s*:\s*["'])[^"']+(["'])/gi, '$1$2');
@@ -163,9 +162,9 @@ async function* withSandboxStorage(stream) {
 
 function serveDocument(req, res, item, download = false) {
   const [folder, name] = item.file.split('/');
-  const archive = folder === 'zip';
+  const archive = archives.get(folder);
   const entry = archive
-    ? localFile(source, '50-Desain-Web.zip')
+    ? localFile(source, path.basename(archive.file))
     : localFile(folder === 'webgl' ? webgl : source, name);
   if (!entry || (archive && !/^[\w-]+\.html$/i.test(name)))
     return res.writeHead(404).end('File referensi tidak ditemukan');
@@ -186,7 +185,7 @@ function serveDocument(req, res, item, download = false) {
     return;
   }
   const child =
-    archive && spawn('unzip', ['-p', zip, `HTML/${name}`], { stdio: ['ignore', 'pipe', 'ignore'] });
+    archive && spawn('unzip', ['-p', archive.file, archive.prefix + name], { stdio: ['ignore', 'pipe', 'ignore'] });
   if (child) {
     child.on('error', () => res.destroy());
     res.on('close', () => {

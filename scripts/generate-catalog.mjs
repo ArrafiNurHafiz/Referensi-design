@@ -1,16 +1,15 @@
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { archives, htmlEntries, source, unzip } from './archives.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const source = path.resolve(process.env.REFERENCE_SOURCE || '/home/arrafi/referensi design');
 const webgl = path.join(source, 'WebGL');
-const archive = path.join(source, '50-Desain-Web.zip');
 const covers = path.join(root, 'public/thumbnails');
 const catalog = [];
 const names = new Set();
+const sources = new Set();
 const sizes = new Map();
 
 function label(name) {
@@ -19,7 +18,7 @@ function label(name) {
 
 function add(category, folder, slug, name, size, sourceUrl = null, extra = {}) {
   const key = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-  if (names.has(key(slug)) || names.has(key(name))) return;
+  if (names.has(key(slug)) || names.has(key(name)) || sources.has(sourceUrl)) return;
   const file = size ? `${folder}/${slug}.html` : null;
   // Only equal-size files can be identical. Avoid inflating the whole archive.
   if (file) {
@@ -27,10 +26,10 @@ function add(category, folder, slug, name, size, sourceUrl = null, extra = {}) {
     if (matches.length) {
       const digest = (relative) => {
         const [type, filename] = relative.split('/');
-        const data =
-          type === 'zip'
-            ? unzip('HTML/' + filename)
-            : fs.readFileSync(path.join(type === 'root' ? source : webgl, filename));
+        const archive = archives.get(type);
+        const data = archive
+          ? unzip(archive, archive.prefix + filename)
+          : fs.readFileSync(path.join(type === 'root' ? source : webgl, filename));
         return createHash('sha256').update(data).digest('hex');
       };
       const hash = digest(file);
@@ -41,6 +40,7 @@ function add(category, folder, slug, name, size, sourceUrl = null, extra = {}) {
   }
   names.add(key(slug));
   names.add(key(name));
+  if (sourceUrl) sources.add(sourceUrl);
   const cover = `${folder}/${slug}.jpg`;
   const thumbnail = fs.existsSync(path.join(covers, cover)) ? `/thumbnails/${cover}` : null;
   catalog.push({
@@ -54,10 +54,6 @@ function add(category, folder, slug, name, size, sourceUrl = null, extra = {}) {
     thumbnail,
     ...extra,
   });
-}
-
-function unzip(member) {
-  return execFileSync('unzip', ['-p', archive, member], { maxBuffer: 128 * 1024 * 1024 });
 }
 
 for (const file of fs
@@ -79,14 +75,10 @@ if (fs.existsSync(path.join(webgl, 'situs.json'))) {
   }
 }
 
-if (fs.existsSync(archive)) {
-  const listing = execFileSync('unzip', ['-l', archive], { encoding: 'utf8' });
-  const entries = new Map();
-  for (const [, size, slug] of listing.matchAll(/^\s*(\d+)\s+\S+\s+\S+\s+HTML\/([\w-]+)\.html\s*$/gm)) {
-    if (entries.has(slug) || !Number(size)) throw new Error(`Entri ZIP tidak valid: ${slug}`);
-    entries.set(slug, Number(size));
-  }
-  const data = unzip('Galeri.html')
+const archive = archives.get('zip');
+if (fs.existsSync(archive.file)) {
+  const entries = htmlEntries(archive);
+  const data = unzip(archive, 'Galeri.html')
     .toString()
     .match(/const data=(\[\[[\s\S]*?\]\])\s*,\s*grid=/);
   if (!data || !entries.size) throw new Error('Galeri atau HTML tidak ditemukan dalam ZIP');
@@ -103,6 +95,21 @@ if (fs.existsSync(archive)) {
   }
   if (entries.size) throw new Error(`HTML tanpa gambar: ${[...entries.keys()]}`);
 }
+
+const volume = archives.get('vol2');
+if (fs.existsSync(volume.file)) {
+  const entries = htmlEntries(volume);
+  const notes = unzip(volume, volume.prefix + 'BACA-DULU.txt').toString();
+  const titles = new Map([['threejs-journey', 'Three.js Journey'], ['snohetta', 'Snøhetta'], ['vitsoe', 'Vitsœ']]);
+  for (const [, slug, url] of notes.matchAll(/^[ \t]*([\w-]+)\.html[ \t]+(https:\/\/\S+)[ \t]*\r?$/gm)) {
+    const size = entries.get(slug);
+    if (!size || !URL.canParse(url)) throw new Error(`Metadata Vol. 2 tidak cocok: ${slug}`);
+    entries.delete(slug);
+    add('Vol. 2', 'vol2', slug, titles.get(slug) || label(slug), size, url);
+  }
+  if (entries.size) throw new Error(`HTML tanpa sumber: ${[...entries.keys()]}`);
+}
+
 if (!catalog.length) throw new Error('Tidak ada referensi; periksa REFERENCE_SOURCE');
 fs.writeFileSync(path.join(root, 'src/data/references.json'), JSON.stringify(catalog, null, 2) + '\n');
 console.log(

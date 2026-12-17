@@ -1,0 +1,52 @@
+{
+  "project": "referensi-design",
+  "version": "0.2.0",
+  "updated": "2026-12-16",
+  "prd_ref": "PRD.md@v0.2",
+  "tech_stack": {
+    "frontend": ["React", "Vite", "GSAP", "CSS"],
+    "backend": [],
+    "database": [],
+    "infra": ["Vite middleware", "Info-ZIP unzip", "GitHub Actions"]
+  },
+  "layers": [
+    { "id": "ui", "name": "Katalog UI", "folders": ["src"], "depends_on": ["preview"] },
+    { "id": "preview", "name": "Preview Adapter", "folders": ["vite.config.js", "scripts"], "depends_on": [] }
+  ],
+  "modules": [
+    {
+      "id": "catalog-ui",
+      "folder": "src",
+      "responsibility": "Search, filter, selection, preview panel, download actions",
+      "fr_refs": ["FR-001", "FR-002", "FR-003", "FR-004", "FR-005"],
+      "depends_on": ["preview-adapter"],
+      "exposes": ["App"],
+      "agent_file": "src/agents.md"
+    },
+    {
+      "id": "preview-adapter",
+      "folder": "vite.config.js",
+      "responsibility": "Safely serve local source files for iframe preview and download",
+      "fr_refs": ["FR-003", "FR-004"],
+      "depends_on": [],
+      "exposes": ["/__reference__/*", "/__reference-download__/*"],
+      "agent_file": "agents.md"
+    }
+  ],
+  "data_flows": [
+    { "from": "source folder", "to": "catalog-ui", "description": "catalog script generates references.json" },
+    { "from": "catalog-ui", "to": "preview-adapter", "description": "iframe and download requests use reference file paths" }
+  ],
+  "run_commands": {
+    "install": "npm install",
+    "dev": "npm run dev",
+    "test": "npm test",
+    "lint": "",
+    "build": "npm run build"
+  },
+  "external_integrations": [],
+  "decisions": [
+    { "id": "ADR-001", "title": "No backend for local catalog", "reason": "Source files already exist locally and only need safe static serving", "status": "accepted" },
+    { "id": "ADR-002", "title": "Sandbox HTML previews", "reason": "Reference pages can contain arbitrary scripts and must be isolated from the catalog UI", "status": "accepted" }
+  ]
+}
